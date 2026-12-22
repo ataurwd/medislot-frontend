@@ -97,26 +97,23 @@ export default function HomePage() {
           </div>
 
           <div className="relative flex justify-center lg:col-span-5">
-            <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-br from-mint-soft via-lavender to-primary-soft p-6">
-              <div className="rounded-2xl bg-surface p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
-                    <Stethoscope className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-navy">Instant Time Slots</p>
-                    <p className="text-xs text-muted">Zero double-booking guaranteed</p>
-                  </div>
-                </div>
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-lavender-soft px-3 py-2 text-center text-xs font-medium text-primary">
-                    Live Availability
-                  </div>
-                  <div className="rounded-xl bg-mint-soft px-3 py-2 text-center text-xs font-medium text-mint-dark">
-                    Instant Booking
-                  </div>
-                </div>
-              </div>
+            <div className="relative flex h-80 w-full max-w-sm items-end justify-center sm:h-96">
+              {/* Pastel Mint & Periwinkle Organic Shapes */}
+              <div className="absolute left-4 top-6 h-40 w-40 rounded-full bg-mint/75 blur-[1px]" />
+              <div className="absolute bottom-0 right-4 h-64 w-72 rounded-[48%_52%_42%_58%/56%_44%_56%_44%] bg-lavender" />
+
+              {/* Small Royal Blue Accent Circle */}
+              <span className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white shadow-md">
+                <Stethoscope className="h-4 w-4" />
+              </span>
+
+              {/* Generated Doctor Portrait */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/hero-doctor.jpg"
+                alt="MediSlot Specialist Doctor"
+                className="relative z-10 h-72 w-auto rounded-b-3xl object-contain mix-blend-multiply sm:h-88"
+              />
             </div>
           </div>
         </div>
