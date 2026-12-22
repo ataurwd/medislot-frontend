@@ -50,8 +50,21 @@ export interface Appointment {
   endAt: string;
   reason?: string;
   status: AppointmentStatus;
+  doctorName?: string;
+  doctorSpecialty?: string;
+  patientName?: string;
+  patientEmail?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AppointmentStats {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+  completed: number;
+  cancelled: number;
 }
 
 export interface Conversation {
