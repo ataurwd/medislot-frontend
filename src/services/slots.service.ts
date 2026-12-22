@@ -14,6 +14,16 @@ export const slotsService = {
     return res.data.data;
   },
 
+  async createBatchSlots(payload: {
+    date: string;
+    startAt: string;
+    endAt: string;
+    slotDurationMinutes: number;
+  }): Promise<DoctorSlot[]> {
+    const res = await apiClient.post<ApiResponse<DoctorSlot[]>>('/slots/batch', payload);
+    return res.data.data || [];
+  },
+
   async updateSlot(
     id: string,
     payload: { date?: string; startAt?: string; endAt?: string }

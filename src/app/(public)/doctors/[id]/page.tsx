@@ -6,10 +6,18 @@ import { useAuth } from '@/providers/AuthProvider';
 import { doctorsService } from '@/services/doctors.service';
 import { DoctorSlot } from '@/types';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Award, CheckCircle2, Stethoscope } from 'lucide-react';
+import { ArrowLeft, Award, Calendar, CheckCircle2, Clock, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+
+function formatTime12h(time24: string): string {
+  const [hStr, mStr] = time24.split(':');
+  const h = Number(hStr);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, '0')}:${mStr} ${suffix}`;
+}
 
 export default function DoctorDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -25,6 +33,27 @@ export default function DoctorDetailsPage() {
     enabled: Boolean(doctorId),
     retry: false,
   });
+
+  const sittingSchedule = useMemo(() => {
+    const slots = data?.slots || [];
+    const byDate = new Map<string, DoctorSlot[]>();
+    for (const slot of slots) {
+      const list = byDate.get(slot.date) || [];
+      list.push(slot);
+      byDate.set(slot.date, list);
+    }
+    return Array.from(byDate.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, daySlots]) => {
+        const sorted = [...daySlots].sort((a, b) => a.startAt.localeCompare(b.startAt));
+        return {
+          date,
+          from: sorted[0].startAt,
+          to: sorted[sorted.length - 1].endAt,
+          availableCount: sorted.length,
+        };
+      });
+  }, [data?.slots]);
 
   const handleConfirmSlot = (slot: DoctorSlot) => {
     if (!user) {
@@ -104,14 +133,38 @@ export default function DoctorDetailsPage() {
                     'Experienced specialist focused on evidence-based care and clear communication.'}
                 </p>
               </div>
+
+              {sittingSchedule.length > 0 && (
+                <div className="mt-6 border-t border-slate-100 pt-5">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    Sitting Dates & Chamber Hours
+                  </h2>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {sittingSchedule.map((item) => (
+                      <div
+                        key={item.date}
+                        className="rounded-xl border border-slate-200/80 bg-lavender-soft/50 px-3.5 py-2.5"
+                      >
+                        <p className="text-sm font-semibold text-navy">{item.date}</p>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-primary">
+                          <Clock className="h-3.5 w-3.5" />
+                          {formatTime12h(item.from)} – {formatTime12h(item.to)} ({item.availableCount}{' '}
+                          open)
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Card>
 
             <Card className="p-6 sm:p-8">
               <div className="mb-6">
                 <Badge variant="primary">Time-Slot Booking</Badge>
-                <h2 className="mt-2 text-xl font-bold text-navy">Available Appointment Slots</h2>
+                <h2 className="mt-2 text-xl font-bold text-navy">Book an Appointment</h2>
                 <p className="mt-1 text-sm text-muted">
-                  Select a date and available time slot below to reserve your visit.
+                  Select a sitting date and available time slot below to reserve your visit.
                 </p>
               </div>
 
