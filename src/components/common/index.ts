@@ -19,3 +19,4 @@ export {
 } from './LoadingSkeleton';
 export { Navbar } from './Navbar';
 export { Pagination } from './Pagination';
+export { Select } from './Select';

@@ -8,6 +8,7 @@ import {
   ErrorBanner,
   Input,
   LoadingSkeleton,
+  Select,
 } from '@/components/common';
 import { slotsService } from '@/services/slots.service';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -135,25 +136,17 @@ export default function DoctorSlotsPage() {
             error={errors.endAt?.message}
             {...register('endAt')}
           />
-          <div>
-            <label
-              htmlFor="slot-duration"
-              className="mb-1.5 block text-sm font-medium text-navy"
-            >
-              Slot Duration
-            </label>
-            <select
-              id="slot-duration"
-              className="w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-navy focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              {...register('slotDurationMinutes')}
-            >
-              <option value={15}>15 minutes</option>
-              <option value={30}>30 minutes</option>
-              <option value={45}>45 minutes</option>
-              <option value={60}>1 hour</option>
-              <option value={0}>Single full block</option>
-            </select>
-          </div>
+          <Select
+            id="slot-duration"
+            label="Slot Duration"
+            {...register('slotDurationMinutes')}
+          >
+            <option value={15}>15 minutes</option>
+            <option value={30}>30 minutes</option>
+            <option value={45}>45 minutes</option>
+            <option value={60}>1 hour</option>
+            <option value={0}>Single full block</option>
+          </Select>
           <Button type="submit" isLoading={createMutation.isPending}>
             <Plus className="h-4 w-4" />
             Publish Slots

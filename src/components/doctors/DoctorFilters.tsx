@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input } from '@/components/common';
+import { Button, Input, Select } from '@/components/common';
 import { Specialty } from '@/types';
 import { Search } from 'lucide-react';
 import { FormEvent, useState } from 'react';
@@ -44,14 +44,11 @@ export function DoctorFilters({
       </div>
 
       <div className="w-full lg:w-48">
-        <label htmlFor="specialty-filter" className="mb-1.5 block text-sm font-medium text-navy">
-          Specialty
-        </label>
-        <select
+        <Select
           id="specialty-filter"
+          label="Specialty"
           value={specialty}
           onChange={(e) => onApply({ search: searchValue.trim(), specialty: e.target.value, sort })}
-          className="w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-navy focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
           <option value="">All Specialties</option>
           {specialties.map((item) => (
@@ -59,22 +56,19 @@ export function DoctorFilters({
               {item.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="w-full lg:w-44">
-        <label htmlFor="sort-filter" className="mb-1.5 block text-sm font-medium text-navy">
-          Sort By
-        </label>
-        <select
+        <Select
           id="sort-filter"
+          label="Sort By"
           value={sort}
           onChange={(e) => onApply({ search: searchValue.trim(), specialty, sort: e.target.value })}
-          className="w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-navy focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
           <option value="newest">Newest</option>
           <option value="experience">Most Experienced</option>
-        </select>
+        </Select>
       </div>
 
       <div className="flex shrink-0 gap-2">

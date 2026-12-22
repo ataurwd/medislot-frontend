@@ -8,6 +8,7 @@ import {
   ErrorBanner,
   Input,
   Pagination,
+  Select,
   TableSkeleton,
 } from '@/components/common';
 import { adminService } from '@/services/admin.service';
@@ -70,19 +71,18 @@ export default function AdminUsersPage() {
             setPage(1);
           }}
         />
-        <select
+        <Select
           value={roleFilter}
           onChange={(e) => {
             setRoleFilter(e.target.value as UserRole | '');
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 bg-surface px-3.5 py-2 text-sm text-navy"
         >
           <option value="">All Roles</option>
           <option value="patient">Patient</option>
           <option value="doctor">Doctor</option>
           <option value="admin">Admin</option>
-        </select>
+        </Select>
       </Card>
 
       {isLoading ? (
@@ -114,17 +114,19 @@ export default function AdminUsersPage() {
                       <p className="text-xs text-muted">{u.email}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <select
-                        value={u.role}
-                        onChange={(e) =>
-                          roleMutation.mutate({ userId: u._id, role: e.target.value as UserRole })
-                        }
-                        className="rounded-lg border border-slate-200 bg-surface px-2.5 py-1 text-xs font-medium text-navy"
-                      >
-                        <option value="patient">patient</option>
-                        <option value="doctor">doctor</option>
-                        <option value="admin">admin</option>
-                      </select>
+                      <div className="w-28">
+                        <Select
+                          selectSize="sm"
+                          value={u.role}
+                          onChange={(e) =>
+                            roleMutation.mutate({ userId: u._id, role: e.target.value as UserRole })
+                          }
+                        >
+                          <option value="patient">patient</option>
+                          <option value="doctor">doctor</option>
+                          <option value="admin">admin</option>
+                        </Select>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={u.status === 'active' ? 'mint' : 'danger'}>
