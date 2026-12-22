@@ -10,14 +10,16 @@
 
 | Token | Hex | Usage |
 |---|---|---|
-| Primary Navy | `#102C3A` | Header, sidebar, primary headings/text |
-| Healthcare Teal | `#19B7A0` | Primary CTA buttons, active states, highlights |
-| Background | `#F4F8FA` | Main page background |
-| Surface | `#FFFFFF` | Cards, dialogs, forms |
+| Primary Royal Blue | `#3E63DD` | Primary CTA buttons, navbar pill actions, active states |
+| Soft Periwinkle | `#EDF1FC` | Soft feature cards, hero organic backdrop, icon circles |
+| Pastel Mint | `#CDEFC2` | Secondary accent buttons, hero organic accent, specialty badges |
+| Deep Slate (Navy) | `#1E293B` | Primary headings, body text, dashboard sidebar |
+| Background | `#F7F9FC` | Main page background with subtle mint-to-lavender framing |
+| Surface | `#FFFFFF` | Clean rounded cards (`rounded-2xl`), dialogs, forms |
 | Secondary Text | `#64748B` | Muted labels and descriptions |
-| Soft Teal | `#E8F5F2` | Subtle backgrounds and status surfaces |
 
 - **Typography:** `Inter` or `Geist`, clear heading scale, readable body text.
+- **Visual Style:** Airy, modern medical clinic aesthetic with generous whitespace, pill-shaped primary buttons (`rounded-full`), soft pastel icon badges, and `rounded-2xl` cards.
 - **UX Standards:** Responsive across mobile, tablet, and desktop; every data-driven page must handle **loading**, **empty**, **error**, and **success** states.
 
 ---

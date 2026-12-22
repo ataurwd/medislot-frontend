@@ -2,12 +2,14 @@ import { ReactNode } from 'react';
 
 interface BadgeProps {
   children: ReactNode;
-  variant?: 'teal' | 'navy' | 'warning' | 'danger' | 'neutral';
+  variant?: 'primary' | 'mint' | 'lavender' | 'navy' | 'warning' | 'danger' | 'neutral';
   className?: string;
 }
 
 const badgeStyles: Record<NonNullable<BadgeProps['variant']>, string> = {
-  teal: 'bg-teal-soft text-teal-dark',
+  primary: 'bg-primary-soft text-primary',
+  mint: 'bg-mint-soft text-mint-dark',
+  lavender: 'bg-lavender text-primary-dark',
   navy: 'bg-navy/10 text-navy',
   warning: 'bg-amber-100 text-amber-800',
   danger: 'bg-rose-100 text-rose-700',
@@ -17,7 +19,7 @@ const badgeStyles: Record<NonNullable<BadgeProps['variant']>, string> = {
 export function Badge({ children, variant = 'neutral', className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeStyles[variant]} ${className}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${badgeStyles[variant]} ${className}`}
     >
       {children}
     </span>

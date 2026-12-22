@@ -3,10 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --color-navy: #102C3A;
-  --color-teal: #19B7A0;
-  --color-teal-soft: #E8F5F2;
-  --color-bg: #F4F8FA;
+  --color-primary: #3E63DD;
+  --color-primary-soft: #EDF1FC;
+  --color-mint: #CDEFC2;
+  --color-navy: #1E293B;
+  --color-bg: #F7F9FC;
   --color-surface: #FFFFFF;
   --color-muted: #64748B;
 }

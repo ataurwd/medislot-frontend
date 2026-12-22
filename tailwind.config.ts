@@ -9,14 +9,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        navy: '#102C3A',
-        teal: {
-          DEFAULT: '#19B7A0',
-          soft: '#E8F5F2',
-          dark: '#149A86',
+        primary: {
+          DEFAULT: '#3E63DD',
+          dark: '#3151BE',
+          soft: '#EDF1FC',
         },
+        mint: {
+          DEFAULT: '#CDEFC2',
+          dark: '#2F6F44',
+          soft: '#EAF8E6',
+        },
+        lavender: {
+          DEFAULT: '#E9EEFA',
+          soft: '#F3F6FD',
+        },
+        navy: '#1E293B',
         surface: '#FFFFFF',
-        background: '#F4F8FA',
+        background: '#F7F9FC',
         muted: '#64748B',
       },
       fontFamily: {
