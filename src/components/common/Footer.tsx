@@ -1,7 +1,12 @@
+'use client';
+
+import { useAuth } from '@/providers/AuthProvider';
 import { HeartPulse } from 'lucide-react';
 import Link from 'next/link';
 
 export function Footer() {
+  const { user } = useAuth();
+
   return (
     <footer className="border-t border-slate-200/70 bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-center">
@@ -28,12 +33,20 @@ export function Footer() {
           <Link href="/contact" className="hover:text-primary">
             Contact
           </Link>
-          <Link href="/login" className="hover:text-primary">
-            Sign In
-          </Link>
-          <Link href="/register" className="hover:text-primary">
-            Register
-          </Link>
+          {user ? (
+            <Link href={`/${user.role}`} className="hover:text-primary">
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="hover:text-primary">
+                Sign In
+              </Link>
+              <Link href="/register" className="hover:text-primary">
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <p className="text-xs text-muted">

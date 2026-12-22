@@ -9,6 +9,7 @@ import {
   SpecialtyCardSkeleton,
 } from '@/components/common';
 import { DoctorCard } from '@/components/doctors';
+import { useAuth } from '@/providers/AuthProvider';
 import { doctorsService } from '@/services/doctors.service';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -46,6 +47,7 @@ const STEPS = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
 
   const { data: specialties = [], isLoading: specialtiesLoading } = useQuery({
@@ -273,17 +275,35 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/doctors">
-              <Button size="lg">
-                <CalendarCheck className="h-4 w-4" />
-                Find a Doctor
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button variant="outline" size="lg">
-                Create Account
-              </Button>
-            </Link>
+            {user ? (
+              <>
+                <Link href="/doctors">
+                  <Button size="lg">
+                    <CalendarCheck className="h-4 w-4" />
+                    Book an Appointment
+                  </Button>
+                </Link>
+                <Link href={`/${user.role}`}>
+                  <Button variant="outline" size="lg">
+                    Go to Dashboard
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/doctors">
+                  <Button size="lg">
+                    <CalendarCheck className="h-4 w-4" />
+                    Find a Doctor
+                  </Button>
+                </Link>
+                <Link href="/register">
+                  <Button variant="outline" size="lg">
+                    Create Account
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </Card>
       </section>
