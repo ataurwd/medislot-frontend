@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy: #102C3A;
+  --color-teal: #19B7A0;
+  --color-teal-soft: #E8F5F2;
+  --color-bg: #F4F8FA;
+  --color-surface: #FFFFFF;
+  --color-muted: #64748B;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-navy);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
