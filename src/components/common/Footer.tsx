@@ -19,6 +19,15 @@ export function Footer() {
           <Link href="/doctors" className="hover:text-primary">
             Find Doctors
           </Link>
+          <Link href="/specialties" className="hover:text-primary">
+            Specialties
+          </Link>
+          <Link href="/about" className="hover:text-primary">
+            About Us
+          </Link>
+          <Link href="/contact" className="hover:text-primary">
+            Contact
+          </Link>
           <Link href="/login" className="hover:text-primary">
             Sign In
           </Link>

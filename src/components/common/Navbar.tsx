@@ -4,10 +4,20 @@ import { Button } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { HeartPulse, Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+
+const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Find Doctors', href: '/doctors' },
+  { label: 'Specialties', href: '/specialties' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
 
 export function Navbar() {
   const { user, logout } = useAuth();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const dashboardHref = user ? `/${user.role}` : '/login';
@@ -22,19 +32,22 @@ export function Navbar() {
           <span className="text-lg font-bold tracking-tight text-navy">MediSlot</span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
-          <Link href="/" className="transition-colors hover:text-primary">
-            Home
-          </Link>
-          <Link href="/doctors" className="transition-colors hover:text-primary">
-            Find Doctors
-          </Link>
-          <Link href="/#specialties" className="transition-colors hover:text-primary">
-            Specialties
-          </Link>
-          <Link href="/#how-it-works" className="transition-colors hover:text-primary">
-            How It Works
-          </Link>
+        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
+          {NAV_LINKS.map((item) => {
+            const isActive =
+              item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`transition-colors ${
+                  isActive ? 'font-semibold text-primary' : 'text-muted hover:text-primary'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -78,18 +91,16 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t border-slate-200/70 bg-surface px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium text-navy">
-            <Link href="/" onClick={() => setMobileOpen(false)}>
-              Home
-            </Link>
-            <Link href="/doctors" onClick={() => setMobileOpen(false)}>
-              Find Doctors
-            </Link>
-            <Link href="/#specialties" onClick={() => setMobileOpen(false)}>
-              Specialties
-            </Link>
-            <Link href="/#how-it-works" onClick={() => setMobileOpen(false)}>
-              How It Works
-            </Link>
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={pathname === item.href ? 'font-semibold text-primary' : ''}
+              >
+                {item.label}
+              </Link>
+            ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-3">
               {user ? (
                 <>
