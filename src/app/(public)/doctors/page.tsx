@@ -2,9 +2,9 @@
 
 import {
   Badge,
+  DoctorCardSkeleton,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
   Pagination,
 } from '@/components/common';
 import { DoctorCard, DoctorFilters } from '@/components/doctors';
@@ -80,7 +80,7 @@ function DoctorsListingContent() {
         {isLoading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
-              <LoadingSkeleton key={idx} className="h-56" />
+              <DoctorCardSkeleton key={idx} />
             ))}
           </div>
         ) : isError ? (
@@ -120,7 +120,11 @@ export default function DoctorsPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <LoadingSkeleton className="h-96" />
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <DoctorCardSkeleton key={idx} />
+            ))}
+          </div>
         </div>
       }
     >

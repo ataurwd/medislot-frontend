@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Card, ErrorBanner, LoadingSkeleton } from '@/components/common';
+import { Badge, Card, ErrorBanner, StatCardSkeleton } from '@/components/common';
 import { StatCard } from '@/components/dashboard';
 import { adminService } from '@/services/admin.service';
 import { useQuery } from '@tanstack/react-query';
@@ -24,7 +24,7 @@ export default function AdminOverviewPage() {
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <LoadingSkeleton key={i} className="h-24" />
+            <StatCardSkeleton key={i} />
           ))}
         </div>
       ) : isError ? (

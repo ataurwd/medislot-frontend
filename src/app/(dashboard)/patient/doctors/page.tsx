@@ -2,9 +2,9 @@
 
 import {
   Badge,
+  DoctorCardSkeleton,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
   Pagination,
 } from '@/components/common';
 import { DoctorCard, DoctorFilters } from '@/components/doctors';
@@ -65,7 +65,7 @@ export default function PatientFindDoctorsPage() {
       {isLoading ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <LoadingSkeleton key={idx} className="h-56" />
+            <DoctorCardSkeleton key={idx} />
           ))}
         </div>
       ) : isError ? (

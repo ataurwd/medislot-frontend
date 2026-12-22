@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Card, ErrorBanner, LoadingSkeleton } from '@/components/common';
+import { Badge, Card, DoctorDetailsSkeleton, ErrorBanner } from '@/components/common';
 import { SlotPicker } from '@/components/doctors';
 import { useAuth } from '@/providers/AuthProvider';
 import { doctorsService } from '@/services/doctors.service';
@@ -81,7 +81,7 @@ export default function DoctorDetailsPage() {
 
       <div className="mt-6">
         {isLoading ? (
-          <LoadingSkeleton className="h-80" />
+          <DoctorDetailsSkeleton />
         ) : isError || !data?.doctor ? (
           <ErrorBanner
             message={error instanceof Error ? error.message : 'Unable to load doctor profile'}

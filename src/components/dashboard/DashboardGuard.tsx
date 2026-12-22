@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingSkeleton } from '@/components/common';
+import { Card, LoadingSkeleton, StatCardSkeleton } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { UserRole } from '@/types';
 import { usePathname, useRouter } from 'next/navigation';
@@ -36,14 +36,16 @@ export function DashboardGuard({ children }: { children: ReactNode }) {
   if (isLoading || !user || (requiredRole && user.role !== requiredRole)) {
     return (
       <div className="min-h-screen bg-background p-6">
-        <div className="mx-auto max-w-6xl space-y-4">
+        <div className="mx-auto max-w-6xl space-y-6">
           <LoadingSkeleton className="h-16" />
-          <div className="grid gap-6 md:grid-cols-3">
-            <LoadingSkeleton className="h-32" />
-            <LoadingSkeleton className="h-32" />
-            <LoadingSkeleton className="h-32" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <StatCardSkeleton key={i} />
+            ))}
           </div>
-          <LoadingSkeleton className="h-72" />
+          <Card className="p-6">
+            <LoadingSkeleton className="h-56" />
+          </Card>
         </div>
       </div>
     );

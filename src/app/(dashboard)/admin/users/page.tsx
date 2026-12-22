@@ -7,8 +7,8 @@ import {
   EmptyState,
   ErrorBanner,
   Input,
-  LoadingSkeleton,
   Pagination,
+  TableSkeleton,
 } from '@/components/common';
 import { adminService } from '@/services/admin.service';
 import { UserRole } from '@/types';
@@ -86,7 +86,7 @@ export default function AdminUsersPage() {
       </Card>
 
       {isLoading ? (
-        <LoadingSkeleton className="h-64" />
+        <TableSkeleton rows={6} />
       ) : isError ? (
         <ErrorBanner
           message={error instanceof Error ? error.message : 'Failed to load users'}

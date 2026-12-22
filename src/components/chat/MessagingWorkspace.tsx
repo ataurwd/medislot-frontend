@@ -4,9 +4,9 @@ import {
   Badge,
   Button,
   Card,
+  ChatWorkspaceSkeleton,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
 } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { chatService, PopulatedConversation } from '@/services/chat.service';
@@ -244,7 +244,7 @@ export function MessagingWorkspace() {
       {chatError && <ErrorBanner message={chatError} />}
 
       {convLoading ? (
-        <LoadingSkeleton className="h-[560px]" />
+        <ChatWorkspaceSkeleton />
       ) : convError ? (
         <ErrorBanner
           message={convErrObj instanceof Error ? convErrObj.message : 'Failed to load conversations'}

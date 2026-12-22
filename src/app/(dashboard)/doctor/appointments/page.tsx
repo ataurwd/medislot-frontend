@@ -2,12 +2,12 @@
 
 import { AppointmentStatusBadge } from '@/components/appointments/AppointmentStatusBadge';
 import {
+  AppointmentCardSkeleton,
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
   Pagination,
 } from '@/components/common';
 import { appointmentsService } from '@/services/appointments.service';
@@ -85,7 +85,11 @@ export default function DoctorAppointmentsPage() {
       </div>
 
       {isLoading ? (
-        <LoadingSkeleton className="h-64" />
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <AppointmentCardSkeleton key={i} />
+          ))}
+        </div>
       ) : isError ? (
         <ErrorBanner
           message={error instanceof Error ? error.message : 'Failed to load appointments'}

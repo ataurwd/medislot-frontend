@@ -1,6 +1,13 @@
 'use client';
 
-import { Badge, Button, Card, EmptyState, LoadingSkeleton } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  DoctorCardSkeleton,
+  EmptyState,
+  SpecialtyCardSkeleton,
+} from '@/components/common';
 import { DoctorCard } from '@/components/doctors';
 import { doctorsService } from '@/services/doctors.service';
 import { useQuery } from '@tanstack/react-query';
@@ -172,7 +179,7 @@ export default function HomePage() {
           {specialtiesLoading ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
               {Array.from({ length: 5 }).map((_, i) => (
-                <LoadingSkeleton key={i} className="h-28" />
+                <SpecialtyCardSkeleton key={i} compact />
               ))}
             </div>
           ) : specialties.length === 0 ? (
@@ -216,7 +223,7 @@ export default function HomePage() {
           {doctorsLoading ? (
             <div className="grid gap-6 md:grid-cols-3">
               {Array.from({ length: 3 }).map((_, i) => (
-                <LoadingSkeleton key={i} className="h-56" />
+                <DoctorCardSkeleton key={i} />
               ))}
             </div>
           ) : featuredDoctors.length === 0 ? (

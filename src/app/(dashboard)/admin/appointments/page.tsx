@@ -2,11 +2,11 @@
 
 import { AppointmentStatusBadge } from '@/components/appointments/AppointmentStatusBadge';
 import {
+  AppointmentCardSkeleton,
   Badge,
   Card,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
   Pagination,
 } from '@/components/common';
 import { adminService } from '@/services/admin.service';
@@ -65,7 +65,11 @@ export default function AdminAppointmentsPage() {
       </div>
 
       {isLoading ? (
-        <LoadingSkeleton className="h-64" />
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <AppointmentCardSkeleton key={i} />
+          ))}
+        </div>
       ) : isError ? (
         <ErrorBanner
           message={error instanceof Error ? error.message : 'Failed to load appointments'}

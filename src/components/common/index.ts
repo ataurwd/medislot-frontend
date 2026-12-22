@@ -6,6 +6,16 @@ export { ErrorBanner } from './ErrorBanner';
 export { Footer } from './Footer';
 export { ImageUpload } from './ImageUpload';
 export { Input } from './Input';
-export { LoadingSkeleton } from './LoadingSkeleton';
+export {
+  AppointmentCardSkeleton,
+  AppointmentRowSkeleton,
+  ChatWorkspaceSkeleton,
+  DoctorCardSkeleton,
+  DoctorDetailsSkeleton,
+  LoadingSkeleton,
+  SpecialtyCardSkeleton,
+  StatCardSkeleton,
+  TableSkeleton,
+} from './LoadingSkeleton';
 export { Navbar } from './Navbar';
 export { Pagination } from './Pagination';

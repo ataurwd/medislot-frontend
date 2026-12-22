@@ -6,7 +6,7 @@ import {
   Card,
   EmptyState,
   ErrorBanner,
-  LoadingSkeleton,
+  SpecialtyCardSkeleton,
 } from '@/components/common';
 import { doctorsService } from '@/services/doctors.service';
 import { useQuery } from '@tanstack/react-query';
@@ -43,7 +43,7 @@ export default function SpecialtiesPage() {
           {isLoading ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <LoadingSkeleton key={i} className="h-44" />
+                <SpecialtyCardSkeleton key={i} />
               ))}
             </div>
           ) : isError ? (

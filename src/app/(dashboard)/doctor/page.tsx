@@ -1,7 +1,14 @@
 'use client';
 
 import { AppointmentStatusBadge } from '@/components/appointments/AppointmentStatusBadge';
-import { Badge, Button, Card, EmptyState, LoadingSkeleton } from '@/components/common';
+import {
+  AppointmentRowSkeleton,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  StatCardSkeleton,
+} from '@/components/common';
 import { StatCard } from '@/components/dashboard';
 import { appointmentsService } from '@/services/appointments.service';
 import { useQuery } from '@tanstack/react-query';
@@ -41,7 +48,7 @@ export default function DoctorOverviewPage() {
       {statsLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <LoadingSkeleton key={i} className="h-24" />
+            <StatCardSkeleton key={i} />
           ))}
         </div>
       ) : (
@@ -63,7 +70,11 @@ export default function DoctorOverviewPage() {
 
         <div className="mt-4">
           {recentLoading ? (
-            <LoadingSkeleton className="h-32" />
+            <div className="divide-y divide-slate-100">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <AppointmentRowSkeleton key={i} />
+              ))}
+            </div>
           ) : recent.length === 0 ? (
             <EmptyState
               title="No appointment requests yet"
