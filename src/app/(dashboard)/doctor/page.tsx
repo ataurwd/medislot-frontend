@@ -1,11 +1,28 @@
 'use client';
 
-import { Badge, Button, Card } from '@/components/common';
+import { AppointmentStatusBadge } from '@/components/appointments/AppointmentStatusBadge';
+import { Badge, Button, Card, EmptyState, LoadingSkeleton } from '@/components/common';
 import { StatCard } from '@/components/dashboard';
-import { CalendarCheck, CheckCircle2, Clock, Users } from 'lucide-react';
+import { appointmentsService } from '@/services/appointments.service';
+import { useQuery } from '@tanstack/react-query';
+import { CalendarCheck, CheckCircle2, Clock } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DoctorOverviewPage() {
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ['doctor-stats'],
+    queryFn: () => appointmentsService.getStats(),
+    retry: false,
+  });
+
+  const { data: recentData, isLoading: recentLoading } = useQuery({
+    queryKey: ['doctor-recent-appointments'],
+    queryFn: () => appointmentsService.getAppointments({ page: 1, limit: 5 }),
+    retry: false,
+  });
+
+  const recent = recentData?.appointments || [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -21,18 +38,58 @@ export default function DoctorOverviewPage() {
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Appointments" value={0} icon={CalendarCheck} tone="primary" />
-        <StatCard title="Pending Requests" value={0} icon={Clock} tone="amber" />
-        <StatCard title="Approved" value={0} icon={CheckCircle2} tone="mint" />
-        <StatCard title="Patients" value={0} icon={Users} tone="lavender" />
-      </div>
+      {statsLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <LoadingSkeleton key={i} className="h-24" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard title="Total Appointments" value={stats?.total ?? 0} icon={CalendarCheck} tone="primary" />
+          <StatCard title="Pending Requests" value={stats?.pending ?? 0} icon={Clock} tone="amber" />
+          <StatCard title="Approved" value={stats?.approved ?? 0} icon={CheckCircle2} tone="mint" />
+          <StatCard title="Completed" value={stats?.completed ?? 0} icon={CheckCircle2} tone="lavender" />
+        </div>
+      )}
 
       <Card className="p-6">
-        <h2 className="text-lg font-semibold text-navy">Schedule & Requests</h2>
-        <p className="mt-1 text-sm text-muted">
-          Publish available time slots so patients can book appointments directly.
-        </p>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-navy">Recent Appointment Requests</h2>
+          <Link href="/doctor/appointments" className="text-sm font-medium text-primary hover:underline">
+            Manage all →
+          </Link>
+        </div>
+
+        <div className="mt-4">
+          {recentLoading ? (
+            <LoadingSkeleton className="h-32" />
+          ) : recent.length === 0 ? (
+            <EmptyState
+              title="No appointment requests yet"
+              description="Publish available time slots so patients can book appointments with you."
+            />
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {recent.map((apt) => (
+                <div
+                  key={apt._id}
+                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-navy">
+                      {apt.patientName || 'Patient'}
+                    </p>
+                    <p className="text-xs text-muted">
+                      {apt.date} &middot; {apt.startAt} – {apt.endAt}
+                    </p>
+                  </div>
+                  <AppointmentStatusBadge status={apt.status} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   );

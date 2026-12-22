@@ -19,6 +19,16 @@ export interface DoctorDetailsResult {
   slots: DoctorSlot[];
 }
 
+export interface DoctorPatientSummary {
+  _id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  totalAppointments: number;
+  lastVisitDate: string;
+  lastStatus: string;
+}
+
 export const doctorsService = {
   async getDoctors(params: DoctorsQueryParams): Promise<DoctorsListResult> {
     const res = await apiClient.get<ApiResponse<User[]>>('/doctors', { params });
@@ -43,5 +53,26 @@ export const doctorsService = {
   async getSpecialties(): Promise<Specialty[]> {
     const res = await apiClient.get<ApiResponse<Specialty[]>>('/specialties');
     return res.data.data || [];
+  },
+
+  async getMyPatients(): Promise<DoctorPatientSummary[]> {
+    const res = await apiClient.get<ApiResponse<DoctorPatientSummary[]>>('/doctors/me/patients');
+    return res.data.data || [];
+  },
+
+  async updateDoctorProfile(
+    id: string,
+    payload: {
+      name?: string;
+      doctorProfile?: {
+        specialization?: string;
+        qualification?: string;
+        experience?: number;
+        bio?: string;
+      };
+    }
+  ): Promise<User> {
+    const res = await apiClient.patch<ApiResponse<User>>(`/doctors/${id}`, payload);
+    return res.data.data;
   },
 };
