@@ -70,7 +70,7 @@ export default function DoctorDetailsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link
         href="/doctors"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-primary"
