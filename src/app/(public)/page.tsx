@@ -1,29 +1,20 @@
 'use client';
 
-import { Badge, Button, Card } from '@/components/common';
+import { Badge, Button, Card, EmptyState, LoadingSkeleton } from '@/components/common';
+import { DoctorCard } from '@/components/doctors';
+import { doctorsService } from '@/services/doctors.service';
+import { useQuery } from '@tanstack/react-query';
 import {
-  Activity,
-  Brain,
   CalendarCheck,
   Clock,
-  Heart,
   MessageSquare,
   Search,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
-
-const SPECIALTIES = [
-  { name: 'Cardiology', icon: Heart, bg: 'bg-rose-100 text-rose-600' },
-  { name: 'Neurology', icon: Brain, bg: 'bg-lavender text-primary' },
-  { name: 'Dermatology', icon: Sparkles, bg: 'bg-mint-soft text-mint-dark' },
-  { name: 'General Care', icon: Stethoscope, bg: 'bg-primary-soft text-primary' },
-  { name: 'Diagnostics', icon: Activity, bg: 'bg-amber-100 text-amber-700' },
-];
 
 const STEPS = [
   {
@@ -49,6 +40,20 @@ const STEPS = [
 export default function HomePage() {
   const router = useRouter();
   const [query, setQuery] = useState('');
+
+  const { data: specialties = [], isLoading: specialtiesLoading } = useQuery({
+    queryKey: ['home-specialties'],
+    queryFn: () => doctorsService.getSpecialties(),
+    retry: false,
+  });
+
+  const { data: doctorsData, isLoading: doctorsLoading } = useQuery({
+    queryKey: ['home-featured-doctors'],
+    queryFn: () => doctorsService.getDoctors({ limit: 3, page: 1 }),
+    retry: false,
+  });
+
+  const featuredDoctors = doctorsData?.doctors || [];
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -105,10 +110,10 @@ export default function HomePage() {
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-lavender-soft px-3 py-2 text-center text-xs font-medium text-primary">
-                    09:30 AM – 10:00 AM
+                    Live Availability
                   </div>
                   <div className="rounded-xl bg-mint-soft px-3 py-2 text-center text-xs font-medium text-mint-dark">
-                    11:00 AM – 11:30 AM
+                    Instant Booking
                   </div>
                 </div>
               </div>
@@ -152,7 +157,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Specialties Grid */}
+      {/* Specialties Grid (Live from Database API) */}
       <section id="specialties" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -166,25 +171,69 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-          {SPECIALTIES.map((spec) => {
-            const Icon = spec.icon;
-            return (
-              <Link
-                key={spec.name}
-                href={`/doctors?specialty=${encodeURIComponent(spec.name)}`}
-              >
-                <Card className="flex flex-col items-center p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-full ${spec.bg}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="mt-3 text-sm font-semibold text-navy">{spec.name}</span>
-                </Card>
-              </Link>
-            );
-          })}
+        <div className="mt-6">
+          {specialtiesLoading ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <LoadingSkeleton key={i} className="h-28" />
+              ))}
+            </div>
+          ) : specialties.length === 0 ? (
+            <EmptyState
+              title="No specialties available yet"
+              description="Specialties added by the administrator will appear here."
+            />
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+              {specialties.map((spec) => (
+                <Link
+                  key={spec._id}
+                  href={`/doctors?specialty=${encodeURIComponent(spec.name)}`}
+                >
+                  <Card className="flex flex-col items-center p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+                      <Stethoscope className="h-5 w-5" />
+                    </span>
+                    <span className="mt-3 text-sm font-semibold text-navy">{spec.name}</span>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Featured Doctors (Live from Database API) */}
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Badge variant="primary">Our Specialists</Badge>
+            <h2 className="mt-2 text-2xl font-bold text-navy sm:text-3xl">Featured Doctors</h2>
+          </div>
+          <Link href="/doctors" className="text-sm font-medium text-primary hover:underline">
+            Browse all →
+          </Link>
+        </div>
+
+        <div className="mt-6">
+          {doctorsLoading ? (
+            <div className="grid gap-6 md:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <LoadingSkeleton key={i} className="h-56" />
+              ))}
+            </div>
+          ) : featuredDoctors.length === 0 ? (
+            <EmptyState
+              title="No verified doctors yet"
+              description="Verified doctors will appear here once approved."
+            />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-3">
+              {featuredDoctors.map((doctor) => (
+                <DoctorCard key={doctor._id} doctor={doctor} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

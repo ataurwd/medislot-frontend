@@ -10,23 +10,31 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+const QUICK_LOGIN_ACCOUNTS = [
+  { label: 'Patient', email: 'patient@medislot.local', password: 'MediSlot@123' },
+  { label: 'Doctor', email: 'dr.rahman@medislot.local', password: 'MediSlot@123' },
+  { label: 'Admin', email: 'admin@medislot.local', password: 'MediSlot@123' },
+];
+
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
   const [serverError, setServerError] = useState('');
+  const [quickLoadingRole, setQuickLoadingRole] = useState<string>('');
 
   const redirectTo = searchParams.get('redirect');
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = async (values: LoginFormValues) => {
+  const performLogin = async (values: LoginFormValues) => {
     setServerError('');
     try {
       const user = await authService.login(values);
@@ -39,6 +47,14 @@ function LoginContent() {
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to sign in');
     }
+  };
+
+  const handleQuickLogin = async (account: (typeof QUICK_LOGIN_ACCOUNTS)[number]) => {
+    setValue('email', account.email);
+    setValue('password', account.password);
+    setQuickLoadingRole(account.label);
+    await performLogin({ email: account.email, password: account.password });
+    setQuickLoadingRole('');
   };
 
   return (
@@ -56,7 +72,7 @@ function LoginContent() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit(performLogin)} className="mt-6 space-y-4">
           <Input
             label="Email Address"
             type="email"
@@ -77,6 +93,27 @@ function LoginContent() {
             Sign In
           </Button>
         </form>
+
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <p className="text-center text-xs font-medium uppercase tracking-wide text-muted">
+            Quick Login
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {QUICK_LOGIN_ACCOUNTS.map((acc) => (
+              <Button
+                key={acc.label}
+                type="button"
+                size="sm"
+                variant="outline"
+                isLoading={quickLoadingRole === acc.label}
+                disabled={isSubmitting || Boolean(quickLoadingRole)}
+                onClick={() => handleQuickLogin(acc)}
+              >
+                {acc.label}
+              </Button>
+            ))}
+          </div>
+        </div>
 
         <p className="mt-6 text-center text-sm text-muted">
           Don&apos;t have an account?{' '}
