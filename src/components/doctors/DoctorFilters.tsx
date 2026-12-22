@@ -32,9 +32,9 @@ export function DoctorFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-3 rounded-2xl border border-slate-200/70 bg-surface p-4 shadow-sm md:grid-cols-12 md:items-end"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-surface p-4 shadow-sm lg:flex-row lg:items-end"
     >
-      <div className="md:col-span-5">
+      <div className="min-w-0 flex-1">
         <Input
           label="Search Doctor"
           placeholder="Search by name, qualification, or bio..."
@@ -43,7 +43,7 @@ export function DoctorFilters({
         />
       </div>
 
-      <div className="md:col-span-3">
+      <div className="w-full lg:w-48">
         <label htmlFor="specialty-filter" className="mb-1.5 block text-sm font-medium text-navy">
           Specialty
         </label>
@@ -62,7 +62,7 @@ export function DoctorFilters({
         </select>
       </div>
 
-      <div className="md:col-span-2">
+      <div className="w-full lg:w-44">
         <label htmlFor="sort-filter" className="mb-1.5 block text-sm font-medium text-navy">
           Sort By
         </label>
@@ -77,8 +77,8 @@ export function DoctorFilters({
         </select>
       </div>
 
-      <div className="flex gap-2 md:col-span-2">
-        <Button type="submit" size="md" className="flex-1">
+      <div className="flex shrink-0 gap-2">
+        <Button type="submit" size="md">
           <Search className="h-4 w-4" />
           Search
         </Button>
