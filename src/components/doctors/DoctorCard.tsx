@@ -21,8 +21,13 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary">
-              {initials}
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-sm font-bold text-primary">
+              {doctor.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={doctor.avatar} alt={doctor.name} className="h-full w-full object-cover" />
+              ) : (
+                initials
+              )}
             </div>
             <div>
               <div className="flex items-center gap-1.5">

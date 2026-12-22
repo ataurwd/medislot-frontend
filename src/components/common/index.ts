@@ -4,6 +4,7 @@ export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { ErrorBanner } from './ErrorBanner';
 export { Footer } from './Footer';
+export { ImageUpload } from './ImageUpload';
 export { Input } from './Input';
 export { LoadingSkeleton } from './LoadingSkeleton';
 export { Navbar } from './Navbar';

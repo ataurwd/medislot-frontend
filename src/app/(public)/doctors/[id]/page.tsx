@@ -92,13 +92,22 @@ export default function DoctorDetailsPage() {
             <Card className="p-6 sm:p-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-bold text-primary">
-                    {data.doctor.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-lg font-bold text-primary">
+                    {data.doctor.avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={data.doctor.avatar}
+                        alt={data.doctor.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      data.doctor.name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()
+                    )}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Card, ErrorBanner, Input } from '@/components/common';
+import { Badge, Button, Card, ErrorBanner, ImageUpload, Input } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { doctorsService } from '@/services/doctors.service';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 const doctorProfileSchema = z.object({
   name: z.string().trim().min(2).max(80),
+  avatar: z.string().trim().url('Must be a valid URL').optional().or(z.literal('')),
   specialization: z.string().trim().min(2).max(60),
   qualification: z.string().trim().min(2).max(120),
   experience: z.coerce.number().int().min(0).max(70),
@@ -26,17 +27,22 @@ export default function DoctorProfilePage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<DoctorProfileFormValues>({
     resolver: zodResolver(doctorProfileSchema),
     defaultValues: {
       name: user?.name || '',
+      avatar: user?.avatar || '',
       specialization: user?.doctorProfile?.specialization || '',
       qualification: user?.doctorProfile?.qualification || '',
       experience: user?.doctorProfile?.experience ?? 0,
       bio: user?.doctorProfile?.bio || '',
     },
   });
+
+  const avatarValue = watch('avatar');
 
   const onSubmit = async (values: DoctorProfileFormValues) => {
     if (!user) return;
@@ -45,6 +51,7 @@ export default function DoctorProfilePage() {
     try {
       const updated = await doctorsService.updateDoctorProfile(user._id, {
         name: values.name,
+        avatar: values.avatar,
         doctorProfile: {
           specialization: values.specialization,
           qualification: values.qualification,
@@ -78,7 +85,14 @@ export default function DoctorProfilePage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <ImageUpload
+            label="Profile Photo"
+            value={avatarValue}
+            fallbackName={user?.name || 'Doctor'}
+            onChange={(url) => setValue('avatar', url, { shouldDirty: true })}
+          />
+
           <Input label="Full Name" error={errors.name?.message} {...register('name')} />
           <Input
             label="Specialization"

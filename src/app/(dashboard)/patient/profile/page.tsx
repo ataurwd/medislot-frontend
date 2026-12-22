@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Card, ErrorBanner, Input } from '@/components/common';
+import { Badge, Button, Card, ErrorBanner, ImageUpload, Input } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { usersService } from '@/services/users.service';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,6 +23,8 @@ export default function PatientProfilePage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -31,6 +33,8 @@ export default function PatientProfilePage() {
       avatar: user?.avatar || '',
     },
   });
+
+  const avatarValue = watch('avatar');
 
   const onSubmit = async (values: ProfileFormValues) => {
     setErrorMsg('');
@@ -63,21 +67,17 @@ export default function PatientProfilePage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <ImageUpload
+            label="Profile Photo"
+            value={avatarValue}
+            fallbackName={user?.name || 'Patient'}
+            onChange={(url) => setValue('avatar', url, { shouldDirty: true })}
+          />
+
           <Input label="Email Address" value={user?.email || ''} disabled />
 
-          <Input
-            label="Full Name"
-            error={errors.name?.message}
-            {...register('name')}
-          />
-
-          <Input
-            label="Avatar URL (Optional)"
-            placeholder="https://example.com/avatar.jpg"
-            error={errors.avatar?.message}
-            {...register('avatar')}
-          />
+          <Input label="Full Name" error={errors.name?.message} {...register('name')} />
 
           <Button type="submit" isLoading={isSubmitting}>
             Save Changes

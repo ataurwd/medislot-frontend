@@ -29,6 +29,14 @@ export function DashboardTopbar({ onOpenSidebar }: DashboardTopbarProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
+        {user?.avatar && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.avatar}
+            alt={user.name}
+            className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+          />
+        )}
         <div>
           <p className="text-sm font-semibold text-navy">{user?.name}</p>
           <p className="text-xs text-muted">{user?.email}</p>

@@ -64,6 +64,7 @@ export const doctorsService = {
     id: string,
     payload: {
       name?: string;
+      avatar?: string;
       doctorProfile?: {
         specialization?: string;
         qualification?: string;
