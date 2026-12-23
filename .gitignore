@@ -10,7 +10,6 @@ build/
 dist/
 
 # Environment variables
-.env
 .env*.local
 
 # Logs
@@ -26,5 +25,5 @@ next-env.d.ts
 # OS / Editor
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
+config.bat

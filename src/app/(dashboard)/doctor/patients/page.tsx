@@ -39,6 +39,7 @@ export default function DoctorPatientsPage() {
             <Card key={patient._id} className="p-5">
               <h3 className="text-base font-semibold text-navy">{patient.name || 'Patient'}</h3>
               <p className="text-xs text-muted">{patient.email}</p>
+              {patient.phone && <p className="text-xs font-medium text-primary">{patient.phone}</p>}
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-muted">
                 <span>Bookings: {patient.totalAppointments}</span>
                 <span>Last: {patient.lastVisitDate}</span>

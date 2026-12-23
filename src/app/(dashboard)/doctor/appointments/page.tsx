@@ -10,11 +10,11 @@ import {
   ErrorBanner,
   Pagination,
 } from '@/components/common';
-import { getErrorMessage } from '@/lib/format';
+import { formatTimeRange, getErrorMessage } from '@/lib/format';
 import { appointmentsService } from '@/services/appointments.service';
 import { AppointmentStatus } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Clock, X } from 'lucide-react';
+import { Check, Clock, Phone, X } from 'lucide-react';
 import { useState } from 'react';
 
 const STATUS_TABS: Array<{ label: string; value: AppointmentStatus | '' }> = [
@@ -118,10 +118,19 @@ export default function DoctorAppointmentsPage() {
                     </h3>
                     <AppointmentStatusBadge status={apt.status} />
                   </div>
+                  {apt.patientPhone && (
+                    <a
+                      href={`tel:${apt.patientPhone.replace(/[\s-]/g, '')}`}
+                      className="flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      {apt.patientPhone}
+                    </a>
+                  )}
                   {apt.patientEmail && <p className="text-xs text-muted">{apt.patientEmail}</p>}
                   <p className="flex items-center gap-2 text-sm text-muted">
                     <Clock className="h-4 w-4 text-primary/70" />
-                    {apt.date} &middot; {apt.startAt} – {apt.endAt}
+                    {apt.date} &middot; {formatTimeRange(apt.startAt, apt.endAt)}
                   </p>
                   {apt.reason && <p className="text-xs text-muted">Reason: {apt.reason}</p>}
                 </div>

@@ -12,6 +12,7 @@ import {
 import { StatCard } from '@/components/dashboard';
 import { appointmentsService } from '@/services/appointments.service';
 import { useQuery } from '@tanstack/react-query';
+import { formatTimeRange } from '@/lib/format';
 import { CalendarCheck, CheckCircle2, Clock, Search } from 'lucide-react';
 import Link from 'next/link';
 
@@ -92,7 +93,7 @@ export default function PatientOverviewPage() {
                       {apt.doctorName || 'Doctor'}
                     </p>
                     <p className="text-xs text-muted">
-                      {apt.date} &middot; {apt.startAt} – {apt.endAt}
+                      {apt.date} &middot; {formatTimeRange(apt.startAt, apt.endAt)}
                     </p>
                   </div>
                   <AppointmentStatusBadge status={apt.status} />

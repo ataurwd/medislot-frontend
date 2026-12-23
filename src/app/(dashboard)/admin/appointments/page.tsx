@@ -12,6 +12,7 @@ import {
 import { adminService } from '@/services/admin.service';
 import { AppointmentStatus } from '@/types';
 import { useQuery } from '@tanstack/react-query';
+import { formatTimeRange } from '@/lib/format';
 import { Clock } from 'lucide-react';
 import { useState } from 'react';
 
@@ -85,6 +86,9 @@ export default function AdminAppointmentsPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="text-sm font-semibold text-navy">
                     Patient: {apt.patientName || apt.patientId}
+                    {apt.patientPhone && (
+                      <span className="ml-1 font-normal text-muted">({apt.patientPhone})</span>
+                    )}
                   </span>
                   <span className="text-xs text-muted">→</span>
                   <span className="text-sm font-semibold text-primary">
@@ -93,7 +97,7 @@ export default function AdminAppointmentsPage() {
                 </div>
                 <p className="flex items-center gap-1.5 text-xs text-muted">
                   <Clock className="h-3.5 w-3.5" />
-                  {apt.date} &middot; {apt.startAt} – {apt.endAt}
+                  {apt.date} &middot; {formatTimeRange(apt.startAt, apt.endAt)}
                 </p>
               </div>
               <AppointmentStatusBadge status={apt.status} />

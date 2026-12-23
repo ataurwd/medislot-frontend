@@ -14,6 +14,11 @@ export function formatTime12h(time24?: string): string {
   return `${String(hour12).padStart(2, '0')}:${minutes} ${suffix}`;
 }
 
+/** ("14:30", "15:00") -> "02:30 PM – 03:00 PM" */
+export function formatTimeRange(start?: string, end?: string): string {
+  return `${formatTime12h(start)} – ${formatTime12h(end)}`;
+}
+
 /** "Ataur Rahman" -> "AR" */
 export function getInitials(name: string): string {
   return name

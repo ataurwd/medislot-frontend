@@ -27,7 +27,7 @@ export default function DoctorDetailsPage() {
     retry: false,
   });
 
-  // Summary per date, e.g. { date: '2026-12-24', from: '09:00', to: '12:00', availableCount: 6 }
+  // Summary per date, e.g. { date: '2026-12-24', from: '09:00', to: '12:00', availableCount: 4, bookedCount: 2 }
   const sittingSchedule = useMemo(() => {
     const slots = data?.slots || [];
     const byDate = new Map<string, DoctorSlot[]>();
@@ -44,7 +44,8 @@ export default function DoctorDetailsPage() {
           date,
           from: sorted[0].startAt,
           to: sorted[sorted.length - 1].endAt,
-          availableCount: sorted.length,
+          availableCount: sorted.filter((slot) => slot.status === 'Available').length,
+          bookedCount: sorted.filter((slot) => slot.status === 'Booked').length,
         };
       });
   }, [data?.slots]);
@@ -148,8 +149,8 @@ export default function DoctorDetailsPage() {
                         <p className="text-sm font-semibold text-navy">{item.date}</p>
                         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-primary">
                           <Clock className="h-3.5 w-3.5" />
-                          {formatTime12h(item.from)} – {formatTime12h(item.to)} ({item.availableCount}{' '}
-                          open)
+                          {formatTime12h(item.from)} – {formatTime12h(item.to)} ({item.availableCount} open
+                          {item.bookedCount > 0 && `, ${item.bookedCount} booked`})
                         </p>
                       </div>
                     ))}

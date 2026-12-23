@@ -11,6 +11,8 @@ export const appointmentsService = {
   async bookAppointment(payload: {
     doctorId: string;
     slotId: string;
+    patientName: string;
+    patientPhone: string;
     reason?: string;
   }): Promise<Appointment> {
     const res = await apiClient.post<ApiResponse<Appointment>>('/appointments', payload);

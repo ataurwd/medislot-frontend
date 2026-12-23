@@ -53,6 +53,7 @@ export interface Appointment {
   doctorName?: string;
   doctorSpecialty?: string;
   patientName?: string;
+  patientPhone?: string;
   patientEmail?: string;
   createdAt: string;
   updatedAt: string;
