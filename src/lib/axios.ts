@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1',
+  // Same-origin path, proxied to the backend by next.config.ts rewrites.
+  // Calling the backend domain directly makes the auth cookie third-party and it gets blocked.
+  baseURL: '/api/v1',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
