@@ -8,6 +8,7 @@ import {
   EmptyState,
   ErrorBanner,
 } from '@/components/common';
+import { formatTime12h, getErrorMessage, getInitials } from '@/lib/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { chatService, PopulatedConversation } from '@/services/chat.service';
 import { Message } from '@/types';
@@ -21,36 +22,29 @@ import {
   Send,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
+// When the socket is not connected (e.g. on Vercel, which has no websockets),
+// we fall back to asking the server for new messages every 5 seconds.
+const POLL_INTERVAL_MS = 5000;
 
-function formatTime12h(time24?: string): string {
-  if (!time24 || !time24.includes(':')) return time24 || '';
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(h12).padStart(2, '0')}:${mStr} ${suffix}`;
-}
-
+/**
+ * Chat page used by both patients and doctors.
+ *
+ * How it works:
+ * - Conversations and messages are loaded with React Query (REST API).
+ * - A Socket.IO connection gives real-time "new_message" events.
+ * - If the socket can't connect, React Query polls the API instead, so chat still works.
+ */
 export function MessagingWorkspace() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
 
   const appointmentIdParam = searchParams.get('appointmentId');
-  const [selectedConvId, setSelectedConvId] = useState<string>('');
+  const [selectedConvId, setSelectedConvId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
@@ -59,6 +53,11 @@ export function MessagingWorkspace() {
   const socketRef = useRef<Socket | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
+  // The name of the other person in a conversation
+  const otherPersonName = (conv?: PopulatedConversation) =>
+    user?.role === 'patient' ? conv?.doctorName || 'Doctor' : conv?.patientName || 'Patient';
+
+  // ---------- 1. Load the conversation list ----------
   const {
     data: conversations = [],
     isLoading: convLoading,
@@ -69,149 +68,120 @@ export function MessagingWorkspace() {
     queryKey: ['conversations'],
     queryFn: () => chatService.getMyConversations(),
     retry: false,
+    refetchInterval: socketConnected ? false : POLL_INTERVAL_MS,
   });
 
+  // ---------- 2. Opened from an appointment (?appointmentId=...) -> open/create that chat ----------
   useEffect(() => {
     if (!appointmentIdParam) return;
-    let active = true;
+
     chatService
       .getOrCreateByAppointment(appointmentIdParam)
       .then((conv) => {
-        if (!active) return;
         setSelectedConvId(conv._id);
         queryClient.invalidateQueries({ queryKey: ['conversations'] });
       })
-      .catch((err) => {
-        if (!active) return;
-        setChatError(err instanceof Error ? err.message : 'Unable to open conversation');
-      });
-    return () => {
-      active = false;
-    };
+      .catch((err) => setChatError(getErrorMessage(err, 'Unable to open conversation')));
   }, [appointmentIdParam, queryClient]);
 
-  const filteredConversations = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((conv) => {
-      const counterpart =
-        user?.role === 'patient'
-          ? conv.doctorName || 'Doctor'
-          : conv.patientName || 'Patient';
-      return (
-        counterpart.toLowerCase().includes(q) ||
-        (conv.appointmentDate || '').toLowerCase().includes(q)
-      );
-    });
-  }, [conversations, searchTerm, user?.role]);
-
+  // The open chat: the one the user clicked, otherwise the first one
   const activeConversationId = selectedConvId || conversations[0]?._id || '';
+  const activeConversation = conversations.find((c) => c._id === activeConversationId);
+  const activeCounterpartName = otherPersonName(activeConversation);
 
+  // ---------- 3. Load messages of the open chat ----------
+  const { data: messages = [] } = useQuery({
+    queryKey: ['messages', activeConversationId],
+    queryFn: () => chatService.getMessages(activeConversationId),
+    enabled: Boolean(activeConversationId),
+    refetchInterval: socketConnected ? false : POLL_INTERVAL_MS,
+  });
+
+  /** Adds a message to the cached list (skips it if we already have it). */
+  const addMessageToCache = (msg: Message) => {
+    queryClient.setQueryData<Message[]>(['messages', msg.conversationId], (old = []) =>
+      old.some((m) => m._id === msg._id) ? old : [...old, msg]
+    );
+  };
+
+  // ---------- 4. Connect the socket once when the page opens ----------
   useEffect(() => {
-    if (!activeConversationId) {
-      setMessages([]);
-      return;
-    }
-
-    let active = true;
-    chatService
-      .getMessages(activeConversationId)
-      .then((data) => {
-        if (!active) return;
-        setMessages(data);
-        queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      })
-      .catch((err) => {
-        if (!active) return;
-        setChatError(err instanceof Error ? err.message : 'Failed to load messages');
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [activeConversationId, queryClient]);
-
-  useEffect(() => {
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
-    const socket = io(socketUrl, {
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000', {
       withCredentials: true,
-      transports: ['websocket', 'polling'],
     });
     socketRef.current = socket;
 
     socket.on('connect', () => setSocketConnected(true));
     socket.on('disconnect', () => setSocketConnected(false));
-
-    socket.on('new_message', (incoming: Message) => {
-      if (incoming.conversationId === activeConversationId) {
-        setMessages((prev) =>
-          prev.some((m) => m._id === incoming._id) ? prev : [...prev, incoming]
-        );
-      }
+    socket.on('new_message', (msg: Message) => {
+      addMessageToCache(msg);
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     });
 
     return () => {
       socket.disconnect();
       socketRef.current = null;
-      setSocketConnected(false);
     };
-  }, [activeConversationId, queryClient]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient]);
 
+  // ---------- 5. Join the room of the open chat (again after every reconnect) ----------
   useEffect(() => {
-    if (activeConversationId && socketRef.current) {
-      socketRef.current.emit('join_conversation', activeConversationId);
+    if (socketConnected && activeConversationId) {
+      socketRef.current?.emit('join_conversation', activeConversationId);
     }
-  }, [activeConversationId]);
+  }, [socketConnected, activeConversationId]);
 
+  // Scroll to the newest message
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // ---------- 6. Send a message (socket if connected, otherwise REST API) ----------
   const submitMessageText = async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || !activeConversationId || sending) return;
+    const message = text.trim();
+    if (!message || !activeConversationId || sending) return;
 
     setSending(true);
     setChatError('');
     try {
-      if (socketRef.current?.connected) {
+      const socket = socketRef.current;
+      if (socket?.connected) {
+        // The server saves it and sends "new_message" back to everyone in the room (including us)
         await new Promise<void>((resolve, reject) => {
-          socketRef.current!.emit(
+          socket.emit(
             'send_message',
-            { conversationId: activeConversationId, message: trimmed },
-            (ack?: { ok: boolean; error?: string }) => {
-              if (ack?.ok) resolve();
-              else reject(new Error(ack?.error || 'Failed to send message'));
-            }
+            { conversationId: activeConversationId, message },
+            (ack?: { ok: boolean; error?: string }) =>
+              ack?.ok ? resolve() : reject(new Error(ack?.error || 'Failed to send message'))
           );
         });
       } else {
-        const saved = await chatService.sendMessage(activeConversationId, trimmed);
-        setMessages((prev) => [...prev, saved]);
+        const saved = await chatService.sendMessage(activeConversationId, message);
+        addMessageToCache(saved);
       }
       setDraft('');
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     } catch (err) {
-      setChatError(err instanceof Error ? err.message : 'Unable to send message');
+      setChatError(getErrorMessage(err, 'Unable to send message'));
     } finally {
       setSending(false);
     }
   };
 
-  const handleSend = async (e: FormEvent) => {
+  const handleSend = (e: FormEvent) => {
     e.preventDefault();
-    await submitMessageText(draft);
+    submitMessageText(draft);
   };
 
-  const activeConversation: PopulatedConversation | undefined = conversations.find(
-    (c) => c._id === activeConversationId
+  // Search box filters by the other person's name or the appointment date
+  const search = searchTerm.trim().toLowerCase();
+  const filteredConversations = conversations.filter(
+    (conv) =>
+      !search ||
+      otherPersonName(conv).toLowerCase().includes(search) ||
+      (conv.appointmentDate || '').includes(search)
   );
-
-  const activeCounterpartName =
-    user?.role === 'patient'
-      ? activeConversation?.doctorName || 'Doctor'
-      : activeConversation?.patientName || 'Patient';
 
   const quickPrompts =
     user?.role === 'doctor'
@@ -237,7 +207,7 @@ export function MessagingWorkspace() {
               socketConnected ? 'bg-emerald-500' : 'bg-amber-400'
             }`}
           />
-          {socketConnected ? 'Real-time connected' : 'Connecting...'}
+          {socketConnected ? 'Real-time connected' : 'Auto-refresh mode'}
         </div>
       </div>
 
@@ -247,7 +217,7 @@ export function MessagingWorkspace() {
         <ChatWorkspaceSkeleton />
       ) : convError ? (
         <ErrorBanner
-          message={convErrObj instanceof Error ? convErrObj.message : 'Failed to load conversations'}
+          message={getErrorMessage(convErrObj, 'Failed to load conversations')}
           onRetry={() => refetchConversations()}
         />
       ) : conversations.length === 0 ? (
@@ -280,10 +250,7 @@ export function MessagingWorkspace() {
               ) : (
                 filteredConversations.map((conv) => {
                   const isSelected = conv._id === activeConversationId;
-                  const counterpart =
-                    user?.role === 'patient'
-                      ? conv.doctorName || 'Doctor'
-                      : conv.patientName || 'Patient';
+                  const counterpart = otherPersonName(conv);
 
                   return (
                     <button
