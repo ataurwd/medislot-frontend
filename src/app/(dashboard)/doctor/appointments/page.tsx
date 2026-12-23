@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   Pagination,
 } from '@/components/common';
+import { getErrorMessage } from '@/lib/format';
 import { appointmentsService } from '@/services/appointments.service';
 import { AppointmentStatus } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -42,15 +43,21 @@ export default function DoctorAppointmentsPage() {
       appointmentsService.updateStatus(id, status),
     onSuccess: () => {
       setActionError('');
-      queryClient.invalidateQueries({ queryKey: ['doctor-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['doctor-stats'] });
-      queryClient.invalidateQueries({ queryKey: ['doctor-recent-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['doctor-slots'] });
+      // Refresh every list that shows appointments or slots, so the UI is up to date
+      ['doctor-appointments', 'doctor-stats', 'doctor-recent-appointments', 'doctor-slots'].forEach(
+        (key) => queryClient.invalidateQueries({ queryKey: [key] })
+      );
     },
     onError: (err) => {
-      setActionError(err instanceof Error ? err.message : 'Unable to update appointment status');
+      setActionError(getErrorMessage(err, 'Unable to update appointment status'));
     },
   });
+
+  // Show a spinner only on the exact button that was clicked
+  const isUpdating = (id: string, status: string) =>
+    statusMutation.isPending &&
+    statusMutation.variables?.id === id &&
+    statusMutation.variables?.status === status;
 
   const appointments = data?.appointments || [];
   const meta = data?.meta || { total: 0, page: 1, limit: 10, totalPages: 1 };
@@ -135,7 +142,7 @@ export default function DoctorAppointmentsPage() {
                       <Button
                         size="sm"
                         variant="mint"
-                        isLoading={statusMutation.isPending}
+                        isLoading={isUpdating(apt._id, 'Approved')}
                         onClick={() => statusMutation.mutate({ id: apt._id, status: 'Approved' })}
                       >
                         <Check className="h-4 w-4" />
@@ -144,7 +151,7 @@ export default function DoctorAppointmentsPage() {
                       <Button
                         size="sm"
                         variant="danger"
-                        isLoading={statusMutation.isPending}
+                        isLoading={isUpdating(apt._id, 'Rejected')}
                         onClick={() => statusMutation.mutate({ id: apt._id, status: 'Rejected' })}
                       >
                         <X className="h-4 w-4" />
@@ -156,7 +163,7 @@ export default function DoctorAppointmentsPage() {
                   {apt.status === 'Approved' && (
                     <Button
                       size="sm"
-                      isLoading={statusMutation.isPending}
+                      isLoading={isUpdating(apt._id, 'Completed')}
                       onClick={() => statusMutation.mutate({ id: apt._id, status: 'Completed' })}
                     >
                       Mark Completed

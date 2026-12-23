@@ -10,6 +10,7 @@ import {
   LoadingSkeleton,
   Select,
 } from '@/components/common';
+import { formatTime12h, getErrorMessage } from '@/lib/format';
 import { slotsService } from '@/services/slots.service';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,14 +32,6 @@ const createScheduleSchema = z
   });
 
 type CreateScheduleValues = z.infer<typeof createScheduleSchema>;
-
-function formatTime12h(time24: string): string {
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(h12).padStart(2, '0')}:${mStr} ${suffix}`;
-}
 
 export default function DoctorSlotsPage() {
   const queryClient = useQueryClient();
@@ -73,7 +66,7 @@ export default function DoctorSlotsPage() {
     },
     onError: (err) => {
       setActionSuccess('');
-      setActionError(err instanceof Error ? err.message : 'Unable to create schedule');
+      setActionError(getErrorMessage(err, 'Unable to create schedule'));
     },
   });
 
@@ -85,10 +78,11 @@ export default function DoctorSlotsPage() {
     },
     onError: (err) => {
       setActionSuccess('');
-      setActionError(err instanceof Error ? err.message : 'Unable to delete slot');
+      setActionError(getErrorMessage(err, 'Unable to delete slot'));
     },
   });
 
+  // Group slots by date: [['2026-12-24', [slot, slot]], ['2026-12-25', [slot]]]
   const groupedByDate = useMemo(() => {
     const map = new Map<string, typeof slots>();
     for (const slot of slots) {
@@ -202,7 +196,8 @@ export default function DoctorSlotsPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => deleteMutation.mutate(slot._id)}
-                        isLoading={deleteMutation.isPending}
+                        // only show the spinner on the slot being deleted
+                        isLoading={deleteMutation.isPending && deleteMutation.variables === slot._id}
                         aria-label="Delete slot"
                       >
                         <Trash2 className="h-4 w-4 text-rose-600" />

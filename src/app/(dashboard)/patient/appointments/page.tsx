@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   Pagination,
 } from '@/components/common';
+import { getErrorMessage } from '@/lib/format';
 import { appointmentsService } from '@/services/appointments.service';
 import { doctorsService } from '@/services/doctors.service';
 import { AppointmentStatus } from '@/types';
@@ -41,6 +42,8 @@ function PatientAppointmentsContent() {
   const [actionError, setActionError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
 
+  // Booking flow: the doctor page sends us here with ?doctorId=...&slotId=...
+  // We load the doctor so we can show which slot the patient is about to book.
   const { data: doctorDetails } = useQuery({
     queryKey: ['booking-doctor-preview', doctorIdParam],
     queryFn: () => doctorsService.getDoctorById(doctorIdParam),
@@ -56,6 +59,13 @@ function PatientAppointmentsContent() {
     retry: false,
   });
 
+  // After booking/cancelling, refresh every list that shows the patient's appointments
+  const refreshAppointmentLists = () => {
+    ['patient-appointments', 'patient-stats', 'patient-recent-appointments'].forEach((key) =>
+      queryClient.invalidateQueries({ queryKey: [key] })
+    );
+  };
+
   const bookMutation = useMutation({
     mutationFn: () =>
       appointmentsService.bookAppointment({
@@ -67,14 +77,12 @@ function PatientAppointmentsContent() {
       setActionError('');
       setActionSuccess('Appointment booked! Waiting for doctor approval.');
       setReason('');
-      queryClient.invalidateQueries({ queryKey: ['patient-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['patient-stats'] });
-      queryClient.invalidateQueries({ queryKey: ['patient-recent-appointments'] });
-      router.replace('/patient/appointments');
+      refreshAppointmentLists();
+      router.replace('/patient/appointments'); // removes ?doctorId&slotId from the URL
     },
     onError: (err) => {
       setActionSuccess('');
-      setActionError(err instanceof Error ? err.message : 'Unable to book time slot');
+      setActionError(getErrorMessage(err, 'Unable to book time slot'));
     },
   });
 
@@ -83,13 +91,11 @@ function PatientAppointmentsContent() {
     onSuccess: () => {
       setActionError('');
       setActionSuccess('Appointment cancelled and time slot released.');
-      queryClient.invalidateQueries({ queryKey: ['patient-appointments'] });
-      queryClient.invalidateQueries({ queryKey: ['patient-stats'] });
-      queryClient.invalidateQueries({ queryKey: ['patient-recent-appointments'] });
+      refreshAppointmentLists();
     },
     onError: (err) => {
       setActionSuccess('');
-      setActionError(err instanceof Error ? err.message : 'Unable to cancel appointment');
+      setActionError(getErrorMessage(err, 'Unable to cancel appointment'));
     },
   });
 
@@ -225,27 +231,26 @@ function PatientAppointmentsContent() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {(apt.status === 'Approved' || apt.status === 'Pending') && (
+                {/* Message + Cancel are only possible while the appointment is still active */}
+                {(apt.status === 'Pending' || apt.status === 'Approved') && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/patient/messages?appointmentId=${apt._id}`}>
                       <Button size="sm" variant="outline">
                         <MessageSquare className="h-4 w-4" />
                         Message
                       </Button>
                     </Link>
-                  )}
-                  {(apt.status === 'Pending' || apt.status === 'Approved') && (
                     <Button
                       size="sm"
                       variant="danger"
-                      isLoading={cancelMutation.isPending}
+                      isLoading={cancelMutation.isPending && cancelMutation.variables === apt._id}
                       onClick={() => cancelMutation.mutate(apt._id)}
                     >
                       <XCircle className="h-4 w-4" />
                       Cancel
                     </Button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </Card>
           ))}
