@@ -1,4 +1,5 @@
 import { Badge, Button, Card } from '@/components/common';
+import { getInitials } from '@/lib/format';
 import { User } from '@/types';
 import { ArrowRight, Award, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
@@ -9,12 +10,7 @@ interface DoctorCardProps {
 
 export function DoctorCard({ doctor }: DoctorCardProps) {
   const profile = doctor.doctorProfile;
-  const initials = doctor.name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(doctor.name);
 
   return (
     <Card className="flex flex-col justify-between p-6 transition-all hover:-translate-y-0.5 hover:shadow-md">

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/common';
+import { getInitials } from '@/lib/format';
 import { uploadToImgBB } from '@/lib/uploadImage';
 import { Camera, Trash2, Upload } from 'lucide-react';
 import { ChangeEvent, useRef, useState } from 'react';
@@ -22,12 +23,7 @@ export function ImageUpload({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
-  const initials = fallbackName
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(fallbackName);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

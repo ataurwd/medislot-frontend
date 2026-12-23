@@ -2,6 +2,7 @@
 
 import { Badge, Card, DoctorDetailsSkeleton, ErrorBanner } from '@/components/common';
 import { SlotPicker } from '@/components/doctors';
+import { formatTime12h, getInitials } from '@/lib/format';
 import { useAuth } from '@/providers/AuthProvider';
 import { doctorsService } from '@/services/doctors.service';
 import { DoctorSlot } from '@/types';
@@ -10,14 +11,6 @@ import { ArrowLeft, Award, Calendar, CheckCircle2, Clock, Stethoscope } from 'lu
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-
-function formatTime12h(time24: string): string {
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(h12).padStart(2, '0')}:${mStr} ${suffix}`;
-}
 
 export default function DoctorDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -34,6 +27,7 @@ export default function DoctorDetailsPage() {
     retry: false,
   });
 
+  // Summary per date, e.g. { date: '2026-12-24', from: '09:00', to: '12:00', availableCount: 6 }
   const sittingSchedule = useMemo(() => {
     const slots = data?.slots || [];
     const byDate = new Map<string, DoctorSlot[]>();
@@ -55,6 +49,7 @@ export default function DoctorDetailsPage() {
       });
   }, [data?.slots]);
 
+  // Not logged in -> login page (then come back here). Patient -> booking confirmation page.
   const handleConfirmSlot = (slot: DoctorSlot) => {
     if (!user) {
       router.push(`/login?redirect=${encodeURIComponent(`/doctors/${doctorId}`)}`);
@@ -101,12 +96,7 @@ export default function DoctorDetailsPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      data.doctor.name
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')
-                        .slice(0, 2)
-                        .toUpperCase()
+                      getInitials(data.doctor.name)
                     )}
                   </div>
                   <div>

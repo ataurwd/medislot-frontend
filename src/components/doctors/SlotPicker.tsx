@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, EmptyState } from '@/components/common';
+import { formatTime12h } from '@/lib/format';
 import { DoctorSlot } from '@/types';
 import { Calendar, Clock } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -11,14 +12,10 @@ interface SlotPickerProps {
   isSubmitting?: boolean;
 }
 
-function formatTime12h(time24: string): string {
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${String(h12).padStart(2, '0')}:${mStr} ${suffix}`;
-}
-
+/**
+ * Two-step slot picker: 1) choose a date, 2) choose a time on that date.
+ * When the user clicks "Book", we pass the chosen slot to the parent.
+ */
 export function SlotPicker({ slots, onConfirmSlot, isSubmitting = false }: SlotPickerProps) {
   const availableSlots = useMemo(
     () => slots.filter((slot) => slot.status === 'Available'),
