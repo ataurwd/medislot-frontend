@@ -9,15 +9,18 @@ import {
   LoadingSkeleton,
   Pagination,
 } from '@/components/common';
+import { AddDoctorForm } from '@/components/doctors';
 import { adminService } from '@/services/admin.service';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ShieldAlert, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 export default function AdminDoctorsPage() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [actionError, setActionError] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['admin-doctors', page],
@@ -50,10 +53,39 @@ export default function AdminDoctorsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Badge variant="lavender">Doctor Verification</Badge>
-        <h1 className="mt-2 text-2xl font-bold text-navy">Manage Doctors</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Badge variant="lavender">Doctor Verification</Badge>
+          <h1 className="mt-2 text-2xl font-bold text-navy">Manage Doctors</h1>
+        </div>
+        {!showAddForm && (
+          <Button
+            onClick={() => {
+              setSuccessMsg('');
+              setShowAddForm(true);
+            }}
+          >
+            <UserPlus className="h-4 w-4" />
+            Add Doctor
+          </Button>
+        )}
       </div>
+
+      {successMsg && (
+        <div className="rounded-xl border border-mint bg-mint-soft px-4 py-3 text-sm text-mint-dark">
+          {successMsg}
+        </div>
+      )}
+
+      {showAddForm && (
+        <AddDoctorForm
+          onCreated={(name) => {
+            setShowAddForm(false);
+            setSuccessMsg(`${name} was added. They can now sign in with the email and password you set.`);
+          }}
+          onCancel={() => setShowAddForm(false)}
+        />
+      )}
 
       {actionError && <ErrorBanner message={actionError} />}
 
@@ -65,7 +97,7 @@ export default function AdminDoctorsPage() {
           onRetry={() => refetch()}
         />
       ) : doctors.length === 0 ? (
-        <EmptyState title="No doctors found" description="Promote a user to doctor or create a doctor profile." />
+        <EmptyState title="No doctors found" description="Use “Add Doctor” to create a doctor account, or promote a user to doctor." />
       ) : (
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">

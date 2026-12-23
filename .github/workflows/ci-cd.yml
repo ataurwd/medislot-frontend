@@ -33,7 +33,6 @@ jobs:
       - name: Build Next.js application
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1' }}
-          NEXT_PUBLIC_SOCKET_URL: ${{ vars.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000' }}
         run: npm run build
 
   deploy:

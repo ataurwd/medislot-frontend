@@ -9,9 +9,12 @@ export function QueryProvider({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60 * 1000,
+            // Data is treated as fresh for 10s, then refetched when the user comes back
+            // to the tab, so changes made by other users show up without a page reload.
+            staleTime: 10 * 1000,
             retry: 1,
-            refetchOnWindowFocus: false,
+            refetchOnWindowFocus: true,
+            refetchOnReconnect: true,
           },
         },
       })

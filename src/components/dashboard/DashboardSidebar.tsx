@@ -6,7 +6,6 @@ import {
   Clock,
   HeartPulse,
   LayoutDashboard,
-  MessageSquare,
   Search,
   ShieldCheck,
   Stethoscope,
@@ -29,7 +28,6 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { label: 'Overview', href: '/patient', icon: LayoutDashboard },
     { label: 'Find Doctors', href: '/patient/doctors', icon: Search },
     { label: 'My Appointments', href: '/patient/appointments', icon: CalendarCheck },
-    { label: 'Messages', href: '/patient/messages', icon: MessageSquare },
     { label: 'My Profile', href: '/patient/profile', icon: UserCog },
   ],
   doctor: [
@@ -37,7 +35,6 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
     { label: 'My Appointments', href: '/doctor/appointments', icon: CalendarCheck },
     { label: 'Schedule & Slots', href: '/doctor/slots', icon: Clock },
     { label: 'Patient List', href: '/doctor/patients', icon: Users },
-    { label: 'Messages', href: '/doctor/messages', icon: MessageSquare },
     { label: 'Profile', href: '/doctor/profile', icon: UserCog },
   ],
   admin: [

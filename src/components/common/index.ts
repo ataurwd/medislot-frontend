@@ -9,7 +9,6 @@ export { Input } from './Input';
 export {
   AppointmentCardSkeleton,
   AppointmentRowSkeleton,
-  ChatWorkspaceSkeleton,
   DoctorCardSkeleton,
   DoctorDetailsSkeleton,
   LoadingSkeleton,

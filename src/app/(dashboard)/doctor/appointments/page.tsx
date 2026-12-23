@@ -14,8 +14,7 @@ import { getErrorMessage } from '@/lib/format';
 import { appointmentsService } from '@/services/appointments.service';
 import { AppointmentStatus } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Clock, MessageSquare, X } from 'lucide-react';
-import Link from 'next/link';
+import { Check, Clock, X } from 'lucide-react';
 import { useState } from 'react';
 
 const STATUS_TABS: Array<{ label: string; value: AppointmentStatus | '' }> = [
@@ -128,15 +127,6 @@ export default function DoctorAppointmentsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {(apt.status === 'Pending' || apt.status === 'Approved') && (
-                    <Link href={`/doctor/messages?appointmentId=${apt._id}`}>
-                      <Button size="sm" variant="outline">
-                        <MessageSquare className="h-4 w-4" />
-                        Message
-                      </Button>
-                    </Link>
-                  )}
-
                   {apt.status === 'Pending' && (
                     <>
                       <Button

@@ -67,20 +67,20 @@ export interface AppointmentStats {
   cancelled: number;
 }
 
-export interface Conversation {
-  _id: string;
-  appointmentId: string;
-  patientId: string;
-  doctorId: string;
-  lastMessage?: string;
-  updatedAt: string;
-}
+export type NotificationType =
+  | 'appointment_requested'
+  | 'appointment_status'
+  | 'appointment_cancelled'
+  | 'doctor_verification'
+  | 'account';
 
-export interface Message {
+export interface AppNotification {
   _id: string;
-  conversationId: string;
-  senderId: string;
+  userId: string;
+  type: NotificationType;
+  title: string;
   message: string;
+  link?: string;
   isRead: boolean;
   createdAt: string;
 }

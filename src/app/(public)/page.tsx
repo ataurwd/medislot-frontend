@@ -15,7 +15,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   CalendarCheck,
   Clock,
-  MessageSquare,
   Search,
   ShieldCheck,
   Stethoscope,
@@ -39,8 +38,8 @@ const STEPS = [
   },
   {
     step: '03',
-    title: 'Get Confirmed & Chat',
-    description: 'Doctor reviews your request and you can message privately in real time.',
+    title: 'Get Confirmed',
+    description: 'Doctor reviews your request and you can track its status from your dashboard.',
     bg: 'bg-lavender text-primary-dark',
   },
 ];
@@ -153,11 +152,11 @@ export default function HomePage() {
 
           <Card className="bg-lavender-soft/60 p-6">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-soft text-primary">
-              <MessageSquare className="h-5 w-5" />
+              <CalendarCheck className="h-5 w-5" />
             </div>
-            <h2 className="mt-4 text-lg font-semibold text-navy">Private Patient–Doctor Chat</h2>
+            <h2 className="mt-4 text-lg font-semibold text-navy">Track Every Appointment</h2>
             <p className="mt-2 text-sm text-muted">
-              Communicate directly with your assigned doctor in a secure appointment thread.
+              Follow each booking from pending to approved and completed in your dashboard.
             </p>
           </Card>
         </div>

@@ -23,6 +23,19 @@ export interface AdminStats {
   completedAppointments: number;
 }
 
+export interface CreateDoctorPayload {
+  name: string;
+  email: string;
+  password: string;
+  doctorProfile: {
+    specialization: string;
+    qualification: string;
+    experience: number;
+    bio: string;
+    verificationStatus: 'verified' | 'pending';
+  };
+}
+
 export const adminService = {
   async getStats(): Promise<AdminStats> {
     const res = await apiClient.get<ApiResponse<AdminStats>>('/admin/stats');
@@ -68,6 +81,11 @@ export const adminService = {
       doctors: res.data.data || [],
       meta: res.data.meta || { total: 0, page: 1, limit: 12, totalPages: 1 },
     };
+  },
+
+  async createDoctor(payload: CreateDoctorPayload): Promise<User> {
+    const res = await apiClient.post<ApiResponse<User>>('/doctors', payload);
+    return res.data.data;
   },
 
   async verifyDoctor(doctorId: string, verificationStatus: 'verified' | 'pending'): Promise<User> {

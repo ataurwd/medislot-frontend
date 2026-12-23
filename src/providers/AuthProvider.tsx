@@ -2,6 +2,7 @@
 
 import { apiClient } from '@/lib/axios';
 import { ApiResponse, User } from '@/types';
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 interface AuthContextValue {
@@ -17,6 +18,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   const refetchUser = useCallback(async () => {
     try {
@@ -34,9 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await apiClient.post('/auth/logout');
     } finally {
+      // Drop the cached data of this account, so the next account that signs in
+      // in this browser never sees it.
+      queryClient.removeQueries();
       setUser(null);
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     refetchUser();

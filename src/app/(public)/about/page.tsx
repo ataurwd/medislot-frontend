@@ -1,5 +1,5 @@
 import { Badge, Button, Card } from '@/components/common';
-import { CalendarCheck, CheckCircle2, Clock, HeartPulse, MessageSquare, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Clock, HeartPulse, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 
 const PILLARS = [
@@ -18,10 +18,10 @@ const PILLARS = [
     bg: 'bg-mint-soft text-mint-dark',
   },
   {
-    title: 'Direct Patient–Doctor Communication',
+    title: 'Clear Appointment Tracking',
     description:
-      'Each appointment unlocks a private, real-time messaging thread between the patient and their assigned doctor.',
-    icon: MessageSquare,
+      'Patients and doctors see every appointment status update, from pending request to completed visit.',
+    icon: CalendarCheck,
     bg: 'bg-lavender text-primary-dark',
   },
 ];
@@ -91,7 +91,7 @@ export default function AboutPage() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-                Doctors publish sitting schedules and approve, complete, or message patients.
+                Doctors publish sitting schedules and approve, reject, or complete appointments.
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />

@@ -63,7 +63,7 @@ function LoginContent() {
         <Badge variant="primary">Welcome Back</Badge>
         <h1 className="mt-3 text-2xl font-bold text-navy">Sign in to MediSlot</h1>
         <p className="mt-1 text-sm text-muted">
-          Access your appointments, schedule, and patient–doctor messages.
+          Access your appointments, schedule, and profile.
         </p>
 
         {serverError && (

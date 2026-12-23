@@ -15,7 +15,7 @@ import { appointmentsService } from '@/services/appointments.service';
 import { doctorsService } from '@/services/doctors.service';
 import { AppointmentStatus } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Clock, MessageSquare, XCircle } from 'lucide-react';
+import { Calendar, Clock, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useState } from 'react';
@@ -231,15 +231,9 @@ function PatientAppointmentsContent() {
                   )}
                 </div>
 
-                {/* Message + Cancel are only possible while the appointment is still active */}
+                {/* Cancel is only possible while the appointment is still active */}
                 {(apt.status === 'Pending' || apt.status === 'Approved') && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/patient/messages?appointmentId=${apt._id}`}>
-                      <Button size="sm" variant="outline">
-                        <MessageSquare className="h-4 w-4" />
-                        Message
-                      </Button>
-                    </Link>
                     <Button
                       size="sm"
                       variant="danger"

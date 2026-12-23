@@ -4,6 +4,7 @@ import { Badge, Button } from '@/components/common';
 import { useAuth } from '@/providers/AuthProvider';
 import { LogOut, Menu } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { NotificationBell } from './NotificationBell';
 
 interface DashboardTopbarProps {
   onOpenSidebar: () => void;
@@ -44,6 +45,7 @@ export function DashboardTopbar({ onOpenSidebar }: DashboardTopbarProps) {
       </div>
 
       <div className="flex items-center gap-3">
+        <NotificationBell />
         {user?.role && (
           <Badge variant="primary" className="capitalize">
             {user.role}
